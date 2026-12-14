@@ -24,7 +24,6 @@ For development without installing Genesis:
 
 ```bash
 python -m pip install astroid==4.0.4
-python -m unittest discover -s .github/linters -v
 python .github/linters/check_dataclass_float_assignments.py genesis/engine/render_context.py
 ```
 
