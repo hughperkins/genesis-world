@@ -39,5 +39,10 @@ jobs:
           path: ~/.cache/pre-commit
           key: pre-commit-3|${{ env.pythonLocation }}|${{ hashFiles('.pre-commit-config.yaml') }}
 
+      - name: Test dataclass assignment checker
+        run: |
+          python -m pip install astroid==4.0.4
+          python -m unittest discover -s .github/linters -v
+
       - name: Run pre-commit hooks
         run: pre-commit run --show-diff-on-failure --color=always --all-files

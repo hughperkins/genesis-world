@@ -27,3 +27,14 @@ repos:
       entry: '^(\S+) \S+\n\1 '
       args: [--multiline]
       files: ^tests/snapshots\.lock$
+- repo: local
+  hooks:
+    - id: dataclass-float-assignments
+      name: Reject float assignments to dataclasses
+      entry: python .github/linters/check_dataclass_float_assignments.py
+      language: python
+      additional_dependencies: [astroid==4.0.4]
+      types: [python]
+      files: ^genesis/
+      exclude: ^genesis/ext/
+      require_serial: true
