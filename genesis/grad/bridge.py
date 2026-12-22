@@ -434,7 +434,7 @@ class LaunchRecorder:
                 if dataclasses.is_dataclass(arg):
                     for path, array in iter_state_arrays(arg):
                         path = (arg_meta.name, *path)
-                        array_id = id(array._unwrap() if isinstance(array, qd.Tensor) else array)
+                        array_id = id(array._impl if isinstance(array, qd.Tensor) else array)
                         # FIXME: quadrants#1001 - See the private-path workaround in state_change._resolve_paths.
                         is_compiled_used = (
                             used_argument_paths is None
@@ -463,14 +463,14 @@ class LaunchRecorder:
         # their differentiable identities are tracked directly rather than cached under struct identities.
         for arg_meta, arg in zip(kernel.arg_metas, args):
             if isinstance(arg, (qd.Tensor, qd.Field, qd.Ndarray)) and arg.has_grad():
-                array_id = id(arg._unwrap() if isinstance(arg, qd.Tensor) else arg)
+                array_id = id(arg._impl if isinstance(arg, qd.Tensor) else arg)
                 entry.grad_arrays_used.add(array_id)
                 if (arg_meta.name,) in paths_written:
                     entry.grad_arrays_written.add(array_id)
         # The values saved are those the launch overwrites, as they stand (see 'no_read_guard')
         with self.paused(), no_read_guard():
             for array in arrays_written:
-                array_id = id(array._unwrap() if isinstance(array, qd.Tensor) else array)
+                array_id = id(array._impl if isinstance(array, qd.Tensor) else array)
                 if array_id in self._arrays_used and all([array is not saved for saved, _ in entry.arrays_saved]):
                     entry.arrays_saved.append((array, qd_to_torch(array, copy=True)))
         self._arrays_used_by_entry |= arrays_used
@@ -775,7 +775,7 @@ class ReadOperation(Operation):
                 for item, grad in zip(self._selection, grads):
                     if grad is not None and grad.numel() > 0:
                         if isinstance(item, (qd.Tensor, qd.Field, qd.Ndarray)):
-                            live_grads.add(id(item._unwrap() if isinstance(item, qd.Tensor) else item))
+                            live_grads.add(id(item._impl if isinstance(item, qd.Tensor) else item))
                         else:
                             live_grads.add(_ALL_LIVE)
                             break
